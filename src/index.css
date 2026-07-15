@@ -1,0 +1,123 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Ubuntu Mono', monospace;
+    @apply bg-background-light text-text-dark;
+  }
+}
+
+@layer components {
+  .form-section,
+  .output-section {
+    @apply bg-card-background rounded-xl p-6 mb-6 border-4 border-black;
+    box-shadow: 6px 6px 0px 0px rgba(0,0,0,1);
+  }
+
+  .form-label {
+    @apply font-semibold text-text-dark mb-2 block;
+  }
+
+  .form-input,
+  .form-select,
+  .form-textarea {
+    @apply w-full p-3 border-2 border-black rounded-lg transition-all duration-200 bg-white;
+  }
+
+  .form-select {
+    @apply appearance-none bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-position: right 1rem center;
+    background-size: 1em;
+  }
+
+  .form-input:focus,
+  .form-select:focus,
+  .form-textarea:focus {
+    @apply outline-none border-primary-color;
+    box-shadow: 4px 4px 0px 0px rgba(0,0,0,1);
+  }
+
+  .form-input:disabled,
+  .form-select:disabled,
+  .form-textarea:disabled {
+    @apply bg-white text-black cursor-not-allowed opacity-50;
+  }
+
+  .btn {
+    @apply px-6 py-3 rounded-lg font-bold cursor-pointer transition-all duration-100 inline-flex items-center justify-center border-2 border-black active:translate-y-1 active:translate-x-1 active:shadow-none;
+    box-shadow: 4px 4px 0px 0px rgba(0,0,0,1);
+  }
+
+  .btn-primary {
+    @apply bg-[#F4D03F] text-black hover:bg-[#FF9999];
+  }
+
+  .btn-secondary {
+    @apply bg-[#8B4513] text-white hover:bg-[#A0522D];
+  }
+
+  .btn-success {
+    @apply bg-[#4ade80] text-black hover:bg-[#22c55e];
+  }
+
+  .marquee-container {
+    @apply bg-primary-color text-white p-3 overflow-hidden whitespace-nowrap;
+  }
+}
+
+/* Custom animations & components not easily mapped to @apply */
+.marquee-content {
+  display: inline-block;
+  padding-left: 100%;
+  animation: marquee 30s linear infinite;
+}
+
+@keyframes marquee {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(-100%, 0); }
+}
+
+.loader-spinner {
+  border: 6px solid #f3f3f3;
+  border-top: 6px solid theme('colors.primary-color');
+  border-radius: 50%;
+  width: 60px;
+  height: 60px;
+  animation: spin 1s linear infinite;
+  margin-bottom: 1.5rem;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Document Signature Formatting */
+.signature-section {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 3rem;
+  page-break-inside: avoid;
+}
+
+.signature-box {
+  text-align: left;
+  width: 40%;
+}
+
+.signature-title {
+  margin-bottom: 5rem;
+}
+
+.signature-name {
+  font-weight: bold;
+  text-decoration: underline;
+  margin-bottom: 0.25rem;
+}
+
+.signature-nip {
+  font-weight: normal;
+}
