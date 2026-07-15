@@ -2,7 +2,7 @@
   <img src="public/assets/asisten.svg" alt="Logo Asisten Guru" width="120" />
 </div>
 
-# 👩‍🏫 Asisten Guru
+# Asisten Guru
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![React](https://img.shields.io/badge/React-18.x-blue.svg)](https://react.dev/)
