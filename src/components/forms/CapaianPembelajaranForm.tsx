@@ -57,8 +57,30 @@ Tuliskan langsung dalam format daftar bernomor, tanpa pengantar.`;
 
       const userPrompt = `Capaian Pembelajaran / Materi:\n${rppData.cp_full_text}`;
 
-      const result = await generateAIResponse(systemPrompt, userPrompt, config);
-      updateRppData({ tujuanPembelajaran: result });
+      const resultTP = await generateAIResponse(systemPrompt, userPrompt, config);
+      let resultDimensi = '';
+
+      if (rppData.dimensiProfilLulusan && rppData.dimensiProfilLulusan.length > 0) {
+        setLoadingMessage('Asisten Guru sedang menyusun Penjelasan Dimensi Profil Lulusan...');
+        const dimensiSystemPrompt = `Anda adalah ahli Kurikulum Merdeka Kemendikdasmen.
+Tugas Anda: Berikan penjelasan singkat tentang keterkaitan antara Dimensi Profil Lulusan yang dipilih dengan Tujuan Pembelajaran dan Materi.
+Format output harus berupa daftar berpoin (bullet points) untuk setiap dimensi yang dipilih.
+Jangan tambahkan kata pengantar atau penutup.`;
+        
+        const dimensiUserPrompt = `Materi: ${rppData.cp_full_text}
+Tujuan Pembelajaran: 
+${resultTP}
+
+Dimensi Profil Lulusan yang dipilih:
+${rppData.dimensiProfilLulusan.join(', ')}`;
+        
+        resultDimensi = await generateAIResponse(dimensiSystemPrompt, dimensiUserPrompt, config);
+      }
+
+      updateRppData({ 
+        tujuanPembelajaran: resultTP,
+        dimensiProfilLulusanPenjelasan: resultDimensi
+      });
       onSuccess();
     } catch (err: any) {
       onShowAlert('Gagal menyusun Tujuan Pembelajaran.\nError: ' + err.message, 'error');
@@ -70,7 +92,7 @@ Tuliskan langsung dalam format daftar bernomor, tanpa pengantar.`;
   return (
     <section className="form-section">
       <h2 className="text-xl font-bold mb-4 border-b pb-2" style={{ borderColor: 'var(--primary-color)' }}>
-        2. Capaian Pembelajaran / Materi
+        3. Capaian Pembelajaran / Materi
       </h2>
       <label className="form-label">
         Masukkan kalimat Capaian Pembelajaran atau beberapa materi pokok dipisahkan koma (,)

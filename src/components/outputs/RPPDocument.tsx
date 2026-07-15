@@ -67,12 +67,19 @@ export const RPPDocument: React.FC<RPPDocumentProps> = ({ isVisible }) => {
         <p><b>Kebutuhan Belajar:</b> {rppData.kebutuhanBelajar}</p>
         <p><b>Lingkungan Kelas:</b> {rppData.lingkunganKelas}</p>
         <hr className="my-4" />
+        {rppData.dimensiProfilLulusanPenjelasan && (
+          <>
+            <h3><b>C. Dimensi Profil Lulusan</b></h3>
+            <div className="whitespace-pre-wrap">{rppData.dimensiProfilLulusanPenjelasan}</div>
+            <hr className="my-4" />
+          </>
+        )}
         
-        <h3><b>C. Tujuan Pembelajaran</b></h3>
+        <h3><b>{rppData.dimensiProfilLulusanPenjelasan ? 'D' : 'C'}. Tujuan Pembelajaran</b></h3>
         <div className="whitespace-pre-wrap">{rppData.tujuanPembelajaran}</div>
         <hr className="my-4" />
         
-        <h3><b>D. Langkah-Langkah Pembelajaran</b></h3>
+        <h3><b>{rppData.dimensiProfilLulusanPenjelasan ? 'E' : 'D'}. Langkah-Langkah Pembelajaran</b></h3>
         <div className="whitespace-pre-wrap">{rppData.rppFinal}</div>
         <hr className="my-4" />
         

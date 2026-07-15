@@ -17,6 +17,8 @@ export interface RPPData {
   kebutuhanBelajar: string;
   lingkunganKelas: string;
   iceBreaking: string[];
+  dimensiProfilLulusan: string[];
+  dimensiProfilLulusanPenjelasan: string;
   cp_full_text: string;
   tujuanPembelajaran: string;
   alurTujuanPembelajaran: string;
