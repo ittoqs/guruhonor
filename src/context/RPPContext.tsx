@@ -19,6 +19,8 @@ const defaultRppData: RPPData = {
   kebutuhanBelajar: 'Terdapat dua peserta didik dengan gaya belajar auditori, tiga peserta didik kinestetik yang membutuhkan aktivitas fisik/praktik, dan sebagian besar memiliki gaya belajar visual. Selain itu, ada satu peserta didik yang memerlukan pendampingan ekstra karena kesulitan fokus.',
   lingkunganKelas: '',
   iceBreaking: [],
+  dimensiProfilLulusan: [],
+  dimensiProfilLulusanPenjelasan: '',
   cp_full_text: '',
   tujuanPembelajaran: '',
   alurTujuanPembelajaran: '',

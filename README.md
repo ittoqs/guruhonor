@@ -44,7 +44,7 @@ Sebelum memulai, pastikan Anda telah menginstal **Node.js** (versi LTS sangat di
 
 1. **Kloning Repositori**
    ```bash
-   git clone [[https://codeberg.org/ittodz/guruhono](https://github.com/ittoqs/guruhonor)r.git]
+   git clone [https://codeberg.org/ittodz/guruhonor.git](https://codeberg.org/ittodz/guruhonor.git)
    cd asisten-guru
    ```
 

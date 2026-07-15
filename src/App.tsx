@@ -7,6 +7,7 @@ import { ApiConfigModal } from './components/modals/ApiConfigModal';
 import { CustomAlertModal, AlertData } from './components/modals/CustomAlertModal';
 import { Loader } from './components/common/Loader';
 import { ModuleIdentityForm } from './components/forms/ModuleIdentityForm';
+import { StudentIdentificationForm } from './components/forms/StudentIdentificationForm';
 import { CapaianPembelajaranForm } from './components/forms/CapaianPembelajaranForm';
 import { OutputSection } from './components/outputs/OutputSection';
 import { RPPDocument } from './components/outputs/RPPDocument';
@@ -54,6 +55,7 @@ const AppContent: React.FC = () => {
       
       <main className="container mx-auto p-4 md:p-6">
         <ModuleIdentityForm />
+        <StudentIdentificationForm />
         
         <CapaianPembelajaranForm 
           onSuccess={() => {
@@ -66,7 +68,7 @@ const AppContent: React.FC = () => {
 
         <OutputSection
           id="section-3"
-          title="3. Tujuan Pembelajaran (TP)"
+          title="4. Tujuan Pembelajaran (TP)"
           content={rppData.tujuanPembelajaran}
           buttonText="Lanjutkan ke Alur Tujuan Pembelajaran"
           isVisible={showSection3}
@@ -80,7 +82,7 @@ const AppContent: React.FC = () => {
 
         <OutputSection
           id="section-4"
-          title="4. Alur Tujuan Pembelajaran (ATP)"
+          title="5. Alur Tujuan Pembelajaran (ATP)"
           content={rppData.alurTujuanPembelajaran}
           buttonText="Lanjutkan ke Kriteria Ketercapaian"
           isVisible={showSection4}
@@ -94,7 +96,7 @@ const AppContent: React.FC = () => {
 
         <OutputSection
           id="section-5"
-          title="5. Kriteria Ketercapaian Tujuan Pembelajaran (KKTP)"
+          title="6. Kriteria Ketercapaian Tujuan Pembelajaran (KKTP)"
           content={rppData.kktp}
           buttonText="Susun Rencana Pembelajaran Mendalam"
           buttonClass="btn-success"
