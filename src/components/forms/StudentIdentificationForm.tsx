@@ -46,10 +46,10 @@ export const StudentIdentificationForm: React.FC = () => {
           <label className="form-label">f. Dimensi Profil Lulusan</label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
             {dimensiOptions.map(option => (
-              <label key={option} className="inline-flex items-center">
+              <label key={option} className="inline-flex items-start">
                 <input 
                   type="checkbox" 
-                  className="form-checkbox h-5 w-5 text-blue-600 rounded"
+                  className="form-checkbox h-5 w-5 text-blue-600 rounded mt-0.5 flex-shrink-0"
                   checked={rppData.dimensiProfilLulusan?.includes(option)}
                   onChange={(e) => {
                     const currentDimensi = rppData.dimensiProfilLulusan || [];
@@ -72,10 +72,10 @@ export const StudentIdentificationForm: React.FC = () => {
               'Tengah (Peningkat Energi/Penyegar Fokus)',
               'Akhir (Refleksi Menyenangkan/Aktivitas Penutup)'
             ].map(option => (
-              <label key={option} className="inline-flex items-center">
+              <label key={option} className="inline-flex items-start">
                 <input 
                   type="checkbox" 
-                  className="form-checkbox h-5 w-5 text-blue-600 rounded"
+                  className="form-checkbox h-5 w-5 text-blue-600 rounded mt-0.5 flex-shrink-0"
                   checked={rppData.iceBreaking?.includes(option)}
                   onChange={(e) => {
                     const currentIce = rppData.iceBreaking || [];
