@@ -4,6 +4,7 @@ export interface RPPData {
   mapel: string;
   kelas: string;
   semester: string;
+  tahunPelajaran: string;
   fase: string;
   alokasiWaktu: string;
   jumlahJam: string;
