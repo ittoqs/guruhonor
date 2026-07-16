@@ -12,7 +12,7 @@ interface RPPContextType {
 
 const defaultRppData: RPPData = {
   namaSekolah: '', jenjang: '', mapel: '', kelas: '', semester: '', fase: '',
-  alokasiWaktu: '', jumlahJam: '', namaGuru: '', nipGuru: '', namaKepsek: '', nipKepsek: '',
+  alokasiWaktu: '', jumlahJam: '', jumlahPertemuan: '', namaGuru: '', nipGuru: '', namaKepsek: '', nipKepsek: '',
   pengetahuanAwal: 'Sebagian besar peserta didik belum memiliki pengetahuan dasar tentang materi yang akan diajarkan. Beberapa di antaranya mungkin pernah mendengarnya secara sekilas, namun belum sepenuhnya memahami konsepnya.',
   minatSiswa: 'Sebagian besar peserta didik menunjukkan minat pada kegiatan praktis, visual (seperti video dan gambar), serta kerja kelompok. Sementara itu, sebagian kecil lainnya lebih menyukai pembelajaran mandiri melalui bacaan.',
   latarBelakang: 'Peserta didik berasal dari latar belakang keluarga dan sosial ekonomi yang beragam. Sebagian besar tinggal di lingkungan pedesaan, namun mereka akrab dengan penggunaan gawai dalam kehidupan sehari-hari.',

@@ -15,7 +15,7 @@ export const CapaianPembelajaranForm: React.FC<CapaianPembelajaranFormProps> = (
   const validateForm = () => {
     const required: (keyof typeof rppData)[] = [
       'namaSekolah', 'jenjang', 'mapel', 'kelas', 'semester',
-      'fase', 'alokasiWaktu', 'jumlahJam', 'namaGuru', 'namaKepsek',
+      'fase', 'alokasiWaktu', 'jumlahJam', 'jumlahPertemuan', 'namaGuru', 'namaKepsek',
       'pengetahuanAwal', 'minatSiswa', 'latarBelakang', 'kebutuhanBelajar',
       'lingkunganKelas', 'iceBreaking', 'cp_full_text'
     ];

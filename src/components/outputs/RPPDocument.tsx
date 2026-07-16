@@ -57,7 +57,7 @@ export const RPPDocument: React.FC<RPPDocumentProps> = ({ isVisible }) => {
         <p>Nama Sekolah: {rppData.namaSekolah}</p>
         <p>Mata Pelajaran: {rppData.mapel}</p>
         <p>Kelas / Semester / Fase: {rppData.kelas} / {rppData.semester} / {rppData.fase}</p>
-        <p>Alokasi Waktu: {rppData.jumlahJam} x {rppData.alokasiWaktu} per pertemuan</p>
+        <p>Alokasi Waktu: {rppData.jumlahPertemuan || 1} Pertemuan / {rppData.jumlahJam || 0} Jam Pelajaran ({(parseInt(rppData.jumlahJam) || 0) / (parseInt(rppData.jumlahPertemuan) || 1)} x {rppData.alokasiWaktu})</p>
         <hr className="my-4" />
         
         <h3><b>B. Identifikasi Awal Peserta Didik</b></h3>

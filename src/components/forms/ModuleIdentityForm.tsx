@@ -28,7 +28,8 @@ export const ModuleIdentityForm: React.FC = () => {
       kelas: '', 
       fase: '', 
       alokasiWaktu: '', 
-      jumlahJam: '' 
+      jumlahJam: '',
+      jumlahPertemuan: '' 
     });
   };
 
@@ -39,7 +40,8 @@ export const ModuleIdentityForm: React.FC = () => {
       kelas, 
       fase: validFase.length === 1 ? validFase[0] : '', 
       alokasiWaktu: '', 
-      jumlahJam: '' 
+      jumlahJam: '',
+      jumlahPertemuan: '' 
     });
   };
 
@@ -47,7 +49,8 @@ export const ModuleIdentityForm: React.FC = () => {
     updateRppData({ 
       fase: e.target.value,
       alokasiWaktu: '', 
-      jumlahJam: '' 
+      jumlahJam: '',
+      jumlahPertemuan: '' 
     });
   };
 
@@ -102,40 +105,45 @@ export const ModuleIdentityForm: React.FC = () => {
           </select>
         </div>
         <div>
-          <label className="form-label">g. Alokasi Waktu (per pertemuan)</label>
+          <label className="form-label">g. Jumlah Jam Pelajaran</label>
           <select className="form-select" disabled={!rppData.fase} value={rppData.alokasiWaktu} onChange={e => updateRppData({ alokasiWaktu: e.target.value })}>
-            <option value="" disabled hidden>Pilih Alokasi Waktu</option>
+            <option value="" disabled hidden>Pilih Jumlah Jam Pelajaran</option>
             <option value="35 Menit">35 Menit</option>
             <option value="40 Menit">40 Menit</option>
             <option value="45 Menit">45 Menit</option>
           </select>
         </div>
         <div>
-          <label className="form-label">h. Jumlah Jam Pertemuan (JP)</label>
+          <label className="form-label">h. Alokasi Waktu</label>
           <input type="number" className="form-input" placeholder="Contoh: 3" min="1" 
             disabled={!rppData.fase} value={rppData.jumlahJam} onChange={e => updateRppData({ jumlahJam: e.target.value })} />
+        </div>
+        <div>
+          <label className="form-label">i. Jumlah Pertemuan</label>
+          <input type="number" className="form-input" placeholder="Contoh: 2" min="1" 
+            disabled={!rppData.fase} value={rppData.jumlahPertemuan} onChange={e => updateRppData({ jumlahPertemuan: e.target.value })} />
         </div>
 
         <div className="md:col-span-2 mt-4">
           <h3 className="font-bold text-lg border-b pb-2 mb-4" style={{ color: 'var(--primary-color)' }}>Data Pengampu</h3>
         </div>
         <div>
-          <label className="form-label">i. Nama Guru</label>
+          <label className="form-label">j. Nama Guru</label>
           <input type="text" className="form-input" placeholder="Nama Guru Lengkap (dengan Gelar)"
             value={rppData.namaGuru} onChange={e => updateRppData({ namaGuru: e.target.value })} />
         </div>
         <div>
-          <label className="form-label">j. NIP Guru</label>
+          <label className="form-label">k. NIP Guru</label>
           <input type="text" className="form-input" placeholder="NIP Guru (Kosongkan jika tidak ada)"
             value={rppData.nipGuru} onChange={e => updateRppData({ nipGuru: e.target.value })} />
         </div>
         <div>
-          <label className="form-label">k. Nama Kepala Sekolah</label>
+          <label className="form-label">l. Nama Kepala Sekolah</label>
           <input type="text" className="form-input" placeholder="Nama Kepala Sekolah (dengan Gelar)"
             value={rppData.namaKepsek} onChange={e => updateRppData({ namaKepsek: e.target.value })} />
         </div>
         <div>
-          <label className="form-label">l. NIP Kepala Sekolah</label>
+          <label className="form-label">m. NIP Kepala Sekolah</label>
           <input type="text" className="form-input" placeholder="NIP Kepala Sekolah (Kosongkan jika tidak ada)"
             value={rppData.nipKepsek} onChange={e => updateRppData({ nipKepsek: e.target.value })} />
         </div>
