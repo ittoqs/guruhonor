@@ -74,7 +74,10 @@ Konteks kelas:
 - Kebutuhan Belajar: ${rppData.kebutuhanBelajar}${rppData.iceBreaking && rppData.iceBreaking.length > 0 ? `\n- Sisipkan Aktivitas Ice Breaking pada: ${rppData.iceBreaking.join(', ')}. Masukkan aktivitas ini secara natural dan spesifik ke dalam Langkah-Langkah Pembelajaran di bagian yang relevan.` : ''}
 
 Format output: langsung isi langkah-langkah, tanpa pengantar.`;
-        userPrompt = `Tujuan Pembelajaran:\n${rppData.tujuanPembelajaran}\n\nAlokasi: ${rppData.jumlahJam} x ${rppData.alokasiWaktu} per pertemuan.`;
+        const totalJP = parseInt(rppData.jumlahJam) || 0;
+        const jumlahPertemuan = parseInt(rppData.jumlahPertemuan) || 1;
+        const jpPerPertemuan = totalJP / jumlahPertemuan;
+        userPrompt = `Tujuan Pembelajaran:\n${rppData.tujuanPembelajaran}\n\nAlokasi: ${jumlahPertemuan} Pertemuan / ${totalJP} Jam Pelajaran (${jpPerPertemuan} x ${rppData.alokasiWaktu}).`;
         result = await generateAIResponse(systemPrompt, userPrompt, config);
         updateRppData({ rppFinal: result });
       }

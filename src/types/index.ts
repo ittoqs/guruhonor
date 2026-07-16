@@ -7,6 +7,7 @@ export interface RPPData {
   fase: string;
   alokasiWaktu: string;
   jumlahJam: string;
+  jumlahPertemuan: string;
   namaGuru: string;
   nipGuru: string;
   namaKepsek: string;
