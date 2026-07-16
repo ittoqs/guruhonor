@@ -11,7 +11,7 @@ interface RPPContextType {
 }
 
 const defaultRppData: RPPData = {
-  namaSekolah: '', jenjang: '', mapel: '', kelas: '', semester: '', fase: '',
+  namaSekolah: '', jenjang: '', mapel: '', kelas: '', semester: '', tahunPelajaran: '', fase: '',
   alokasiWaktu: '', jumlahJam: '', jumlahPertemuan: '', namaGuru: '', nipGuru: '', namaKepsek: '', nipKepsek: '',
   pengetahuanAwal: 'Sebagian besar peserta didik belum memiliki pengetahuan dasar tentang materi yang akan diajarkan. Beberapa di antaranya mungkin pernah mendengarnya secara sekilas, namun belum sepenuhnya memahami konsepnya.',
   minatSiswa: 'Sebagian besar peserta didik menunjukkan minat pada kegiatan praktis, visual (seperti video dan gambar), serta kerja kelompok. Sementara itu, sebagian kecil lainnya lebih menyukai pembelajaran mandiri melalui bacaan.',
@@ -43,7 +43,7 @@ export const RPPProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const provider = localStorage.getItem('asisten_guru_api_provider');
     const model = localStorage.getItem('asisten_guru_api_model');
     const apiKey = localStorage.getItem('asisten_guru_api_key');
-    
+
     if (!provider || !model) return false;
     if (aiType === 'cloud' && !apiKey) return false;
     return true;
