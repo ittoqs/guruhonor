@@ -66,18 +66,18 @@ Tuliskan langsung dalam format daftar bernomor, tanpa pengantar.`;
 Tugas Anda: Berikan penjelasan singkat tentang keterkaitan antara Dimensi Profil Lulusan yang dipilih dengan Tujuan Pembelajaran dan Materi.
 Format output harus berupa daftar berpoin (bullet points) untuk setiap dimensi yang dipilih.
 Jangan tambahkan kata pengantar atau penutup.`;
-        
+
         const dimensiUserPrompt = `Materi: ${rppData.cp_full_text}
 Tujuan Pembelajaran: 
 ${resultTP}
 
 Dimensi Profil Lulusan yang dipilih:
 ${rppData.dimensiProfilLulusan.join(', ')}`;
-        
+
         resultDimensi = await generateAIResponse(dimensiSystemPrompt, dimensiUserPrompt, config);
       }
 
-      updateRppData({ 
+      updateRppData({
         tujuanPembelajaran: resultTP,
         dimensiProfilLulusanPenjelasan: resultDimensi
       });
