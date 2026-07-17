@@ -17,12 +17,13 @@ interface OutputSectionProps {
 export const OutputSection: React.FC<OutputSectionProps> = ({
   id, title, content, buttonText, buttonClass = 'btn-primary', isVisible, onGenerateNext, onShowAlert, nextStepType
 }) => {
-  const { rppData, updateRppData, setLoadingMessage } = useRPP();
+  const { rppData, updateRppData } = useRPP();
+  const [isGenerating, setIsGenerating] = React.useState(false);
 
   if (!isVisible) return null;
 
   const handleAction = async () => {
-    setLoadingMessage(`Asisten Guru sedang menyusun ${nextStepType === 'ATP' ? 'Alur Tujuan Pembelajaran' : nextStepType === 'KKTP' ? 'Kriteria Ketercapaian (KKTP)' : 'dokumen RPP Final'}...`);
+    setIsGenerating(true);
     try {
       const config = {
         aiType: localStorage.getItem('asisten_guru_ai_type') as any,
@@ -34,9 +35,12 @@ export const OutputSection: React.FC<OutputSectionProps> = ({
 
       let systemPrompt = '';
       let userPrompt = '';
-      let result = '';
+
+      // Tampilkan seksi berikutnya terlebih dahulu agar user bisa melihat stream teks
+      onGenerateNext();
 
       if (nextStepType === 'ATP') {
+        updateRppData({ alurTujuanPembelajaran: 'Menyusun Alur Tujuan Pembelajaran...' });
         systemPrompt = `Anda adalah ahli Kurikulum Merdeka Kemendikdasmen. 
 Berdasarkan Tujuan Pembelajaran (TP) yang diberikan, susunlah Alur Tujuan Pembelajaran (ATP) yang:
 - Logis dan berurutan dari konsep sederhana ke kompleks
@@ -44,10 +48,12 @@ Berdasarkan Tujuan Pembelajaran (TP) yang diberikan, susunlah Alur Tujuan Pembel
 - Menggunakan format: [Nomor]. [TP] → [Deskripsi singkat aktivitas atau output]
 Tuliskan langsung tanpa pengantar.`;
         userPrompt = rppData.tujuanPembelajaran;
-        result = await generateAIResponse(systemPrompt, userPrompt, config);
-        updateRppData({ alurTujuanPembelajaran: result });
+        await generateAIResponse(systemPrompt, userPrompt, config, (chunk) => {
+          updateRppData({ alurTujuanPembelajaran: chunk });
+        });
       }
       else if (nextStepType === 'KKTP') {
+        updateRppData({ kktp: 'Menyusun Kriteria Ketercapaian...' });
         systemPrompt = `Anda adalah ahli penilaian Kurikulum Merdeka Kemendikdasmen.
 Berdasarkan Tujuan Pembelajaran (TP) berikut, susunlah Kriteria Ketercapaian Tujuan Pembelajaran (KKTP) menggunakan rubrik 4 level:
 1. Mulai Berkembang
@@ -56,10 +62,12 @@ Berdasarkan Tujuan Pembelajaran (TP) berikut, susunlah Kriteria Ketercapaian Tuj
 4. Mahir
 Format: Untuk setiap TP, tuliskan deskripsi singkat pencapaian di masing-masing level. Tanpa pengantar.`;
         userPrompt = rppData.tujuanPembelajaran;
-        result = await generateAIResponse(systemPrompt, userPrompt, config);
-        updateRppData({ kktp: result });
+        await generateAIResponse(systemPrompt, userPrompt, config, (chunk) => {
+          updateRppData({ kktp: chunk });
+        });
       }
       else if (nextStepType === 'RPP') {
+        updateRppData({ rppFinal: 'Menyusun Modul Ajar / RPP...' });
         systemPrompt = `Anda adalah ahli penyusunan Modul Ajar / RPP Pembelajaran Mendalam Kurikulum Merdeka Kemendikdasmen.
 Susunlah langkah-langkah pembelajaran yang lengkap dan rinci dengan struktur berikut:
 1. PENDAHULUAN (10-15 menit): salam, doa, apersepsi, menyampaikan tujuan
@@ -78,15 +86,15 @@ Format output: langsung isi langkah-langkah, tanpa pengantar.`;
         const jumlahPertemuan = parseInt(rppData.jumlahPertemuan) || 1;
         const jpPerPertemuan = totalJP / jumlahPertemuan;
         userPrompt = `Tujuan Pembelajaran:\n${rppData.tujuanPembelajaran}\n\nAlokasi: ${jumlahPertemuan} Pertemuan / ${totalJP} Jam Pelajaran (${jpPerPertemuan} x ${rppData.alokasiWaktu}).`;
-        result = await generateAIResponse(systemPrompt, userPrompt, config);
-        updateRppData({ rppFinal: result });
+        await generateAIResponse(systemPrompt, userPrompt, config, (chunk) => {
+          updateRppData({ rppFinal: chunk });
+        });
       }
 
-      onGenerateNext();
     } catch (err: any) {
       onShowAlert(`Gagal menyusun ${nextStepType}.\nError: ` + err.message, 'error');
     } finally {
-      setLoadingMessage('');
+      setIsGenerating(false);
     }
   };
 
@@ -98,8 +106,12 @@ Format output: langsung isi langkah-langkah, tanpa pengantar.`;
       <div className="mb-4 bg-white p-4 rounded border-2 border-black whitespace-pre-wrap text-black" style={{ boxShadow: '4px 4px 0px 0px rgba(0,0,0,1)' }}>
         {content}
       </div>
-      <button onClick={handleAction} className={`btn ${buttonClass} w-full md:w-auto`}>
-        {buttonText}
+      <button 
+        onClick={handleAction} 
+        className={`btn ${buttonClass} w-full md:w-auto`}
+        disabled={isGenerating}
+      >
+        {isGenerating ? 'Menyusun...' : buttonText}
       </button>
     </section>
   );
