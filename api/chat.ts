@@ -1,15 +1,25 @@
-export default async function handler(req: any, res: any) {
+export const config = {
+  runtime: 'edge',
+};
+
+export default async function handler(req: Request) {
   if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method Not Allowed' });
-  }
-
-  const { provider, endpoint, apiKey, payload, headers } = req.body;
-
-  if (!endpoint || !payload) {
-    return res.status(400).json({ error: 'Missing endpoint or payload' });
+    return new Response(JSON.stringify({ error: 'Method Not Allowed' }), {
+      status: 405,
+      headers: { 'Content-Type': 'application/json' },
+    });
   }
 
   try {
+    const { provider, endpoint, apiKey, payload, headers } = await req.json();
+
+    if (!endpoint || !payload) {
+      return new Response(JSON.stringify({ error: 'Missing endpoint or payload' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
     const fetchHeaders: any = {
       'Content-Type': 'application/json',
       ...(headers || {})
@@ -29,14 +39,25 @@ export default async function handler(req: any, res: any) {
       let errMsg = `HTTP ${response.status}`;
       try {
         const errJson = await response.json();
-        errMsg = errJson?.error?.message || errMsg;
+        errMsg = errJson?.error?.message || errJson?.error || errMsg;
       } catch (_) {}
-      return res.status(response.status).json({ error: errMsg });
+      return new Response(JSON.stringify({ error: errMsg }), {
+        status: response.status,
+        headers: { 'Content-Type': 'application/json' },
+      });
     }
 
-    const data = await response.json();
-    return res.status(200).json(data);
+    // Proxy the stream (or normal response) back to the client
+    return new Response(response.body, {
+      status: 200,
+      headers: {
+        'Content-Type': response.headers.get('Content-Type') || 'application/json',
+      }
+    });
   } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+    return new Response(JSON.stringify({ error: error.message }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    });
   }
 }

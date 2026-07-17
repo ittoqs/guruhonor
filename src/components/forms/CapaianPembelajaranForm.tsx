@@ -9,8 +9,9 @@ interface CapaianPembelajaranFormProps {
 }
 
 export const CapaianPembelajaranForm: React.FC<CapaianPembelajaranFormProps> = ({ onSuccess, onShowAlert, onOpenApiConfig }) => {
-  const { rppData, updateRppData, setLoadingMessage, isAiConfigured } = useRPP();
+  const { rppData, updateRppData, isAiConfigured } = useRPP();
   const [validationError, setValidationError] = useState('');
+  const [isGenerating, setIsGenerating] = useState(false);
 
   const validateForm = () => {
     const required: (keyof typeof rppData)[] = [
@@ -38,7 +39,7 @@ export const CapaianPembelajaranForm: React.FC<CapaianPembelajaranFormProps> = (
       return;
     }
 
-    setLoadingMessage('Asisten Guru sedang menyusun Tujuan Pembelajaran...');
+    setIsGenerating(true);
     try {
       const config = {
         aiType: (localStorage.getItem('asisten_guru_ai_type') || 'cloud') as any,
@@ -57,11 +58,19 @@ Tuliskan langsung dalam format daftar bernomor, tanpa pengantar.`;
 
       const userPrompt = `Capaian Pembelajaran / Materi:\n${rppData.cp_full_text}`;
 
-      const resultTP = await generateAIResponse(systemPrompt, userPrompt, config);
+      // Buka seksi berikutnya segera agar user bisa melihat teks yang di-stream
+      onSuccess();
+      updateRppData({ tujuanPembelajaran: 'Menyusun Tujuan Pembelajaran...' });
+
+      let resultTP = '';
+      await generateAIResponse(systemPrompt, userPrompt, config, (chunk) => {
+        resultTP = chunk;
+        updateRppData({ tujuanPembelajaran: chunk });
+      });
+
       let resultDimensi = '';
 
       if (rppData.dimensiProfilLulusan && rppData.dimensiProfilLulusan.length > 0) {
-        setLoadingMessage('Asisten Guru sedang menyusun Penjelasan Dimensi Profil Lulusan...');
         const dimensiSystemPrompt = `Anda adalah ahli Kurikulum Merdeka Kemendikdasmen.
 Tugas Anda: Berikan penjelasan singkat tentang keterkaitan antara Dimensi Profil Lulusan yang dipilih dengan Tujuan Pembelajaran dan Materi.
 Format output harus berupa daftar berpoin (bullet points) untuk setiap dimensi yang dipilih.
@@ -74,18 +83,20 @@ ${resultTP}
 Dimensi Profil Lulusan yang dipilih:
 ${rppData.dimensiProfilLulusan.join(', ')}`;
 
-        resultDimensi = await generateAIResponse(dimensiSystemPrompt, dimensiUserPrompt, config);
+        await generateAIResponse(dimensiSystemPrompt, dimensiUserPrompt, config, (chunk) => {
+          resultDimensi = chunk;
+          updateRppData({ dimensiProfilLulusanPenjelasan: chunk });
+        });
       }
 
       updateRppData({
         tujuanPembelajaran: resultTP,
         dimensiProfilLulusanPenjelasan: resultDimensi
       });
-      onSuccess();
     } catch (err: any) {
       onShowAlert('Gagal menyusun Tujuan Pembelajaran.\nError: ' + err.message, 'error');
     } finally {
-      setLoadingMessage('');
+      setIsGenerating(false);
     }
   };
 
@@ -111,8 +122,12 @@ ${rppData.dimensiProfilLulusan.join(', ')}`;
         </div>
       )}
 
-      <button onClick={handleGenerateTP} className="btn btn-primary mt-4 w-full md:w-auto">
-        Lanjutkan ke Tujuan Pembelajaran
+      <button 
+        onClick={handleGenerateTP} 
+        className="btn btn-primary mt-4 w-full md:w-auto"
+        disabled={isGenerating}
+      >
+        {isGenerating ? 'Menyusun...' : 'Lanjutkan ke Tujuan Pembelajaran'}
       </button>
     </section>
   );

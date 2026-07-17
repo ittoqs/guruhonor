@@ -141,7 +141,8 @@ export async function detectLocalModels(endpoint: string, provider: string): Pro
 export async function generateAIResponse(
   systemPrompt: string, 
   userPrompt: string,
-  config: { aiType: AIType, provider: string, model: string, apiKey: string, localEndpoint: string }
+  config: { aiType: AIType, provider: string, model: string, apiKey: string, localEndpoint: string },
+  onChunk?: (text: string) => void
 ): Promise<string> {
   const { aiType, provider, model, apiKey, localEndpoint: rawEndpoint } = config;
   const localEndpoint = (rawEndpoint || 'http://localhost:11434').replace(/\/$/, '');
@@ -155,31 +156,33 @@ export async function generateAIResponse(
 
   // LOCAL: Ollama native API
   if (aiType === 'local' && provider === 'Ollama') {
-      const res  = await fetch(`${localEndpoint}/api/generate`, {
+      const res = await fetchWithRetry(`${localEndpoint}/api/generate`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model, system: systemPrompt, prompt: userPrompt, stream: false })
+          body: JSON.stringify({ model, system: systemPrompt, prompt: userPrompt, stream: !!onChunk })
       });
       if (!res.ok) throw new Error(`Ollama error: ${res.status}`);
+      if (onChunk) return handleStreamResponse(res, onChunk);
       const data = await res.json();
       return data.response;
   }
 
   // LOCAL: OpenAI-compatible (LM Studio, Jan, Ning, Nomad, dll)
   if (aiType === 'local') {
-      const res  = await fetch(`${localEndpoint}/v1/chat/completions`, {
+      const res = await fetchWithRetry(`${localEndpoint}/v1/chat/completions`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model, messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }] })
+          body: JSON.stringify({ model, messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }], stream: !!onChunk })
       });
       if (!res.ok) throw new Error(`Local AI error: ${res.status}`);
+      if (onChunk) return handleStreamResponse(res, onChunk);
       const data = await res.json();
       return data.choices[0].message.content;
   }
 
   // CLOUD: Anthropic (unique API format)
   if (provider === 'Anthropic') {
-      const res = await fetch('/api/chat', {
+      const res = await fetchWithRetry('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -190,7 +193,7 @@ export async function generateAIResponse(
                   'x-api-key': apiKey,
                   'anthropic-version': '2023-06-01',
               },
-              payload: { model, max_tokens: 4096, system: systemPrompt, messages: [{ role: 'user', content: userPrompt }] }
+              payload: { model, max_tokens: 4096, system: systemPrompt, messages: [{ role: 'user', content: userPrompt }], stream: !!onChunk }
           })
       });
       if (!res.ok) {
@@ -201,20 +204,21 @@ export async function generateAIResponse(
           } catch (_) {}
           throw new Error(errMsg);
       }
+      if (onChunk) return handleStreamResponse(res, onChunk);
       const data = await res.json();
       return data.content[0].text;
   }
 
   // CLOUD: OpenAI & OpenAI-compatible providers
   const endpoint = endpointMap[provider] || 'https://api.openai.com/v1/chat/completions';
-  const res = await fetch('/api/chat', {
+  const res = await fetchWithRetry('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
           provider,
           endpoint,
           apiKey,
-          payload: { model, messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }] }
+          payload: { model, messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }], stream: !!onChunk }
       })
   });
   if (!res.ok) {
@@ -225,6 +229,100 @@ export async function generateAIResponse(
       } catch (_) {}
       throw new Error(errMsg);
   }
+  if (onChunk) return handleStreamResponse(res, onChunk);
   const data = await res.json();
   return data.choices[0].message.content;
+}
+
+// Helpers
+async function fetchWithRetry(url: string, options: RequestInit, maxRetries = 3): Promise<Response> {
+  let attempt = 0;
+  while (attempt < maxRetries) {
+    try {
+      const response = await fetch(url, options);
+      if (response.ok) return response;
+      if (response.status === 429 || response.status >= 500) {
+        attempt++;
+        if (attempt >= maxRetries) return response;
+        await new Promise(res => setTimeout(res, Math.pow(2, attempt) * 1000));
+        continue;
+      }
+      return response;
+    } catch (err) {
+      attempt++;
+      if (attempt >= maxRetries) throw err;
+      await new Promise(res => setTimeout(res, Math.pow(2, attempt) * 1000));
+    }
+  }
+  throw new Error("Max retries reached");
+}
+
+async function handleStreamResponse(response: Response, onChunk: (text: string) => void): Promise<string> {
+  if (!response.body) throw new Error("No response body available for streaming");
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder("utf-8");
+  let fullText = "";
+  let buffer = "";
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    
+    let newlineIndex;
+    while ((newlineIndex = buffer.indexOf('\n')) !== -1) {
+      const line = buffer.slice(0, newlineIndex).trim();
+      buffer = buffer.slice(newlineIndex + 1);
+      
+      if (line.startsWith('data: ') && line !== 'data: [DONE]') {
+        try {
+          const data = JSON.parse(line.slice(6));
+          let content = '';
+          
+          if (data.choices?.[0]?.delta?.content) {
+            content = data.choices[0].delta.content;
+          } else if (data.type === 'content_block_delta' && data.delta?.type === 'text_delta') {
+            content = data.delta.text;
+          } else if (data.message?.content) {
+            content = data.message.content;
+          } else if (data.response) {
+            content = data.response;
+          }
+
+          if (content) {
+            fullText += content;
+            onChunk(fullText);
+          }
+        } catch (e) {
+          // ignore
+        }
+      } else if (line.startsWith('{') && line.endsWith('}')) {
+        try {
+          const data = JSON.parse(line);
+          let content = '';
+          if (data.response) content = data.response;
+          else if (data.message?.content) content = data.message.content;
+          
+          if (content) {
+            fullText += content;
+            onChunk(fullText);
+          }
+        } catch(e) {}
+      }
+    }
+  }
+  
+  if (buffer.trim().startsWith('{') && buffer.trim().endsWith('}')) {
+     try {
+       const data = JSON.parse(buffer.trim());
+       let content = '';
+       if (data.response) content = data.response;
+       else if (data.message?.content) content = data.message.content;
+       if (content) {
+         fullText += content;
+         onChunk(fullText);
+       }
+     } catch(e) {}
+  }
+  return fullText;
 }
