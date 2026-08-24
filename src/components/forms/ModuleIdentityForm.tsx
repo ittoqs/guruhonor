@@ -65,7 +65,7 @@ export const ModuleIdentityForm: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
           <label className="form-label">a. Nama Sekolah</label>
-          <input type="text" className="form-input" placeholder="Contoh: SMKN 3 BONE"
+          <input type="text" className="form-input" placeholder="Contoh: SMK Negeri 9 BONE"
             value={rppData.namaSekolah} onChange={e => updateRppData({ namaSekolah: e.target.value })} />
         </div>
         <div>
